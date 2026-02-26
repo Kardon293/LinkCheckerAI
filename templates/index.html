@@ -1,222 +1,77 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <title>Link Checker AI</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
-    <style>
-        /* Reset & fonts */
-        body, html {
-            margin: 0;
-            padding: 0;
-            height: 100%;
-            font-family: 'Inter', sans-serif;
-            overflow-x: hidden;
-        }
+<meta charset="UTF-8">
+<title>URL Malware Safety Checker</title>
+<style>
+    body {
+        background: linear-gradient(to bottom, #0a0f29, #081026);
+        font-family: Arial, sans-serif;
+        color: white;
+        text-align: center;
+        padding-top: 50px;
+    }
 
-        /* Canvas full screen */
-        #stars {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            background: #0d0d20;
-        }
+    h1 {
+        font-size: 40px;
+        font-weight: 700;
+        margin-bottom: 25px;
+    }
 
-        /* Main container */
-        .container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 50px 20px;
-            color: #fff;
-        }
+    input {
+        width: 350px;
+        padding: 12px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        font-size: 16px;
+    }
 
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 20px;
-            text-shadow: 1px 1px 8px #aaa;
-        }
+    button {
+        background-color: #ff007f;
+        color: white;
+        padding: 12px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        margin-left: 10px;
+    }
 
-        form {
-            display: flex;
-            gap: 10px;
-            transition: transform 0.3s ease;
-        }
+    .result-box {
+        width: 80%;
+        margin: 40px auto;
+        padding: 25px;
+        border-radius: 12px;
+        font-size: 28px;
+        font-weight: bold;
+    }
 
-        form:hover { transform: scale(1.02); }
+    .harmless { background-color: #014d1a; color: #42ff91; }
+    .malicious { background-color: #4a0000; color: #ff4d4d; }
+    .suspicious { background-color: #4d3b00; color: #ffdd55; }
 
-        input[type="text"] {
-            width: 400px;
-            padding: 12px 15px;
-            border-radius: 12px;
-            border: none;
-            outline: none;
-            font-size: 16px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-            box-shadow: 0 0 10px rgba(0,0,0,0.5);
-            transition: 0.3s ease;
-        }
-
-        input[type="text"]::placeholder {
-            color: rgba(255,255,255,0.6);
-        }
-
-        input[type="text"]:focus {
-            background: rgba(255,255,255,0.15);
-            box-shadow: 0 0 15px #4CAF50;
-        }
-
-        button {
-            padding: 12px 20px;
-            border-radius: 12px;
-            border: none;
-            background: #4CAF50;
-            color: #fff;
-            font-size: 16px;
-            cursor: pointer;
-            transition: 0.3s ease;
-        }
-
-        button:hover {
-            background: #45a049;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
-        }
-
-        .result-card {
-            margin-top: 30px;
-            width: 450px;
-            padding: 20px;
-            border-radius: 15px;
-            background: rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-            backdrop-filter: blur(10px);
-            opacity: 0;
-            transform: translateY(20px);
-            animation: fadeInUp 0.8s forwards;
-        }
-
-        @keyframes fadeInUp {
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .online { color: #28a745; font-weight: bold; }
-        .offline { color: #dc3545; font-weight: bold; }
-
-        .vt-result p { margin: 5px 0; }
-
-        footer {
-            margin-top: 50px;
-            color: #aaa;
-            font-size: 14px;
-        }
-
-    </style>
+</style>
 </head>
+
 <body>
 
-    <!-- Stars Canvas -->
-    <canvas id="stars"></canvas>
+<h1>🔍 URL Malware Safety Checker</h1>
 
-    <div class="container">
-        <h1>🔗 Link Checker AI</h1>
+<form method="POST">
+    <input type="text" name="url" placeholder="Enter URL (https://...)" required>
+    <button type="submit">CHECK</button>
+</form>
 
-        <form method="POST">
-            <input type="text" name="url" placeholder="Enter URL (https://...)" required>
-            <button type="submit">Check</button>
-        </form>
-
-        {% if status %}
-        <div class="result-card">
-            <h3>Website Status:</h3>
-            {% if status.status == "online" %}
-                <p class="online">🟢 Website is online (Status: {{ status.code }})</p>
-            {% else %}
-                <p class="offline">🔴 {{ status.message }}</p>
-            {% endif %}
-        </div>
-        {% endif %}
-
-        {% if vt %}
-        <div class="result-card vt-result">
-            <h3>VirusTotal Scan:</h3>
-            {% if vt.error %}
-                <p>⚠️ {{ vt.error }}</p>
-            {% else %}
-                <p>Malicious: {{ vt.malicious }}</p>
-                <p>Suspicious: {{ vt.suspicious }}</p>
-                <p>Harmless: {{ vt.harmless }}</p>
-                <p>Undetected: {{ vt.undetected }}</p>
-            {% endif %}
-        </div>
-        {% endif %}
-
-        <footer>Created by ABHIJJWAL RAI</footer>
+{% if verdict %}
+    <div class="result-box 
+        {% if verdict == 'HARMLESS' %}harmless{% endif %}
+        {% if verdict == 'MALICIOUS' %}malicious{% endif %}
+        {% if verdict == 'SUSPICIOUS' %}suspicious{% endif %}
+    ">
+        Final Verdict: {{ verdict }}
     </div>
-
-    <!-- Falling stars animation -->
-    <script>
-        const canvas = document.getElementById('stars');
-        const ctx = canvas.getContext('2d');
-        let w, h;
-        let stars = [];
-
-        function initCanvas() {
-            w = canvas.width = window.innerWidth;
-            h = canvas.height = window.innerHeight;
-            stars = [];
-            for(let i=0; i<150; i++){
-                stars.push({
-                    x: Math.random() * w,
-                    y: Math.random() * h,
-                    r: Math.random() * 1.2 + 0.3,
-                    d: Math.random() * 1.5 + 0.5
-                });
-            }
-        }
-
-        function drawStars() {
-            ctx.clearRect(0,0,w,h);
-            ctx.fillStyle = 'white';
-            ctx.shadowColor = 'white';
-            ctx.shadowBlur = 5;
-
-            for(let i=0; i<stars.length; i++){
-                const s = stars[i];
-                ctx.beginPath();
-                ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
-                ctx.fill();
-            }
-            moveStars();
-        }
-
-        let angle = 0;
-        function moveStars(){
-            angle += 0.01;
-            for(let i=0; i<stars.length; i++){
-                const s = stars[i];
-                s.y += Math.cos(angle + s.d) + 0.5;
-                s.x += Math.sin(angle) * 0.5;
-
-                if(s.x > w) s.x = 0;
-                if(s.x < 0) s.x = w;
-                if(s.y > h) s.y = 0;
-            }
-        }
-
-        function animate() {
-            drawStars();
-            requestAnimationFrame(animate);
-        }
-
-        window.addEventListener('resize', initCanvas);
-        initCanvas();
-        animate();
-    </script>
+{% endif %}
 
 </body>
 </html>
